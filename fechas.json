@@ -1,0 +1,83 @@
+{
+ "updated": "2026-12-28",
+ "people": [
+  {
+   "id": "feli",
+   "name": "Feli",
+   "color": "#92ccff",
+   "order": 1
+  },
+  {
+   "id": "pili",
+   "name": "Pili",
+   "color": "#ffa6d0",
+   "order": 2
+  },
+  {
+   "id": "martu",
+   "name": "Martu",
+   "color": "#ffb066",
+   "order": 3
+  },
+  {
+   "id": "magui",
+   "name": "Magui",
+   "color": "#ffc933",
+   "order": 4
+  },
+  {
+   "id": "agus",
+   "name": "Agus",
+   "color": "#62d2c6",
+   "order": 5
+  },
+  {
+   "id": "juani",
+   "name": "Juani",
+   "color": "#abdc72",
+   "order": 6
+  }
+ ],
+ "stays": [
+  {
+   "id": "feli1",
+   "person": "feli",
+   "place": "De viaje",
+   "from": "2026-12-28",
+   "to": "2027-01-18",
+   "note": ""
+  },
+  {
+   "id": "pili1",
+   "person": "pili",
+   "place": "Punta del Este",
+   "from": "2026-12-28",
+   "to": "2027-01-15",
+   "note": "Falta confirmar desde qué día"
+  },
+  {
+   "id": "pili2",
+   "person": "pili",
+   "place": "Brasil",
+   "from": "2027-01-19",
+   "to": "2027-01-30",
+   "note": "Viaja el 19 o el 20"
+  },
+  {
+   "id": "magui1",
+   "person": "magui",
+   "place": "",
+   "from": "2027-01-01",
+   "to": "2027-01-09",
+   "note": "Falta confirmar el lugar"
+  },
+  {
+   "id": "agus1",
+   "person": "agus",
+   "place": "Punta del Este",
+   "from": "2027-01-07",
+   "to": "2027-01-16",
+   "note": ""
+  }
+ ]
+}
