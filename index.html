@@ -270,9 +270,32 @@ function dbStore(db){
   },()=>{$('state').textContent='No se pudieron leer las fechas. Recargá la página para probar de nuevo.'});
   return async ops=>{for(const[c,id,v]of ops){const r=db.doc(c+'/'+id);v?await r.set(v):await r.delete()}};
 }
+// Link público: todos leen y escriben en el mismo lugar, sin cuenta.
+const API='https://script.google.com/macros/s/AKfycbwD3Lfw1kB3zm1uEP7etKV35zQgGCWYscsZkPm9WaCxvkOTK1_3_CplT2I0noTQpm5fSg/exec';
+function remoteStore(){
+  let last='',writing=0,seq=0;const K='calendario-verano-copia';
+  const put=d=>{
+    if(!Array.isArray(d?.people)||!Array.isArray(d.stays))throw Error('respuesta');
+    const j=JSON.stringify(d);ready=true;$('state').textContent='Los cambios se guardan solos y los ven todos los que tengan el link.';
+    if(j===last)return;last=j;data.people=d.people;data.stays=d.stays;try{localStorage.setItem(K,j)}catch{}
+    if(!g)draw();
+  };
+  try{const d=JSON.parse(localStorage.getItem(K));if(d){data.people=d.people;data.stays=d.stays;$('state').textContent='Buscando cambios';draw()}}catch{}
+  const read=async()=>{
+    if(writing||document.hidden)return;const n=seq;
+    try{const r=await fetch(API,{cache:'no-store'}),d=await r.json();if(n===seq&&!writing)put(d)}
+    catch{$('state').textContent=ready?'Sin conexión. Se reintenta solo.':'No se pudieron leer las fechas. Se reintenta solo.'}
+  };
+  store=async ops=>{
+    writing++;seq++;$('state').textContent='Guardando';
+    try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ops})});put(await r.json())}
+    catch(e){$('state').textContent='No se guardó el último cambio.';throw e}finally{writing--}
+  };
+  read().then(restore);setInterval(read,20000);document.addEventListener('visibilitychange',read);
+}
 async function save(ops){
   if(!store||!ready)throw Error('Todavía no se cargó el calendario. Esperá unos segundos y probá de nuevo.');
-  try{await store(ops)}catch{throw Error('No se pudo guardar. Revisá la conexión, o pedile permiso de edición a quien te compartió el calendario.')}
+  try{await store(ops)}catch{throw Error('No se pudo guardar. Revisá la conexión'+(window.claude?.use?', o pedile permiso de edición a quien te compartió el calendario.':' y probá de nuevo.'))}
 }
 const clean=({id,...v})=>v;
 const persons=()=>[...data.people].sort((a,b)=>(a.order||0)-(b.order||0)||String(a.name).localeCompare(b.name));
@@ -383,8 +406,8 @@ function toast(t,undo){
 }
 let busy=false;
 async function commit(ops,err,dlg,msg,undo){
-  if(busy)return;busy=true;
-  try{await save(ops);dlg.close();if(msg)toast(msg,undo)}catch(e){$(err).textContent=e.message}finally{busy=false}
+  if(busy)return;busy=true;const ok=dlg.querySelector('.main'),tx=ok.textContent;ok.textContent='Guardando';
+  try{await save(ops);dlg.close();if(msg)toast(msg,undo)}catch(e){$(err).textContent=e.message}finally{busy=false;ok.textContent=tx}
 }
 $('fs').addEventListener('submit',e=>{
   e.preventDefault();
@@ -487,13 +510,9 @@ if(window.claude?.use){
     if(!db){clearTimeout(slow);$('state').textContent='Para ver y editar las fechas, iniciá sesión en Claude.';return}
     store=dbStore(db);const t=setInterval(()=>{if(ready){clearInterval(t);clearTimeout(slow);restore()}},300);
   });
-}else{
-  // Link público: muestra las fechas de fechas.json, solo para ver.
-  fetch('fechas.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
-    data.people=d.people;data.stays=d.stays;ro=ready=true;document.body.classList.add('ro');
-    $('state').textContent='Fechas actualizadas el '+long(d.updated)+'.';draw();
-  }).catch(()=>{store=localStore();draw()});
-}
+}else if(API){
+  remoteStore();
+}else{store=localStore();draw()}
 }
 </script>
 </body>
